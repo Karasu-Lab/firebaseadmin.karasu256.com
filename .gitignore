@@ -1,5 +1,7 @@
 /target
 /build
+/worker/build
+/worker/target
 /node_modules
 /.wrangler
 .dev.vars*

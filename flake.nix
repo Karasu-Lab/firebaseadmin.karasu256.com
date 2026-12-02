@@ -2,9 +2,13 @@
   description = "Dev environment with the Laravel CLI (Laravel for Rust)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.rust-overlay = {
+    url = "github:oxalica/rust-overlay";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    { self, nixpkgs, rust-overlay }:
     let
       version = "0.3.0";
       systems = [
@@ -13,7 +17,17 @@
         "x86_64-darwin"
         "aarch64-darwin"
       ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      forAllSystems =
+        f:
+        nixpkgs.lib.genAttrs systems (
+          system:
+          f (
+            import nixpkgs {
+              inherit system;
+              overlays = [ rust-overlay.overlays.default ];
+            }
+          )
+        );
 
       artifacts = {
         x86_64-linux = {
@@ -81,8 +95,9 @@
             self.packages.${pkgs.stdenv.hostPlatform.system}.laravel-cli
             pkgs.nodejs
             pkgs.pnpm
-            pkgs.cargo
-            pkgs.rustc
+            (pkgs.rust-bin.stable.latest.default.override {
+              targets = [ "wasm32-unknown-unknown" ];
+            })
           ];
 
           shellHook = ''
