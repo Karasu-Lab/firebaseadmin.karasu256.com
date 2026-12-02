@@ -1,11 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "firebaseadmin-karasu256-com",
-  "main": "worker/build/index.js",
+  "main": "build/index.js",
   "compatibility_date": "2026-10-01",
   "build": {
-    "command": "cargo install -q worker-build && worker-build --release",
-    "cwd": "worker"
+    "command": "cargo install -q worker-build && worker-build --release"
   },
   "observability": {
     "logs": {
