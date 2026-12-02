@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "firebaseadmin-karasu256-com",
+  "main": "build/index.js",
+  "compatibility_date": "2026-10-01",
+  "build": {
+    "command": "cargo install -q worker-build && worker-build --release"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "routes": [{ "pattern": "firebaseadmin.karasu256.com", "custom_domain": true }],
+  "vars": {
+    "APP_ENV": "production"
+  },
+  "env": {
+    "dev": {
+      "name": "dev-firebaseadmin-karasu256-com",
+      "routes": [{ "pattern": "dev-firebaseadmin.karasu256.com", "custom_domain": true }],
+      "vars": {
+        "APP_ENV": "preview"
+      }
+    }
+  }
+}
