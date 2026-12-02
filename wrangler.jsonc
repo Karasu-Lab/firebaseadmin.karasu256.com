@@ -4,7 +4,10 @@
   "main": "build/index.js",
   "compatibility_date": "2026-10-01",
   "build": {
-    "command": "cargo install -q worker-build && worker-build --release"
+    "command": "pnpm run build && worker-build --release -- --no-default-features --features workers"
+  },
+  "assets": {
+    "directory": "public"
   },
   "observability": {
     "logs": {
@@ -14,14 +17,16 @@
   },
   "routes": [{ "pattern": "firebaseadmin.karasu256.com", "custom_domain": true }],
   "vars": {
-    "APP_ENV": "production"
+    "APP_ENV": "production",
+    "APP_URL": "https://firebaseadmin.karasu256.com"
   },
   "env": {
     "dev": {
       "name": "dev-firebaseadmin-karasu256-com",
       "routes": [{ "pattern": "dev-firebaseadmin.karasu256.com", "custom_domain": true }],
       "vars": {
-        "APP_ENV": "preview"
+        "APP_ENV": "preview",
+        "APP_URL": "https://dev-firebaseadmin.karasu256.com"
       }
     }
   }
