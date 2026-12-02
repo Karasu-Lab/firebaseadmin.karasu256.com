@@ -77,7 +77,13 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.laravel-cli ];
+          packages = [
+            self.packages.${pkgs.stdenv.hostPlatform.system}.laravel-cli
+            pkgs.nodejs
+            pkgs.pnpm
+            pkgs.cargo
+            pkgs.rustc
+          ];
 
           shellHook = ''
             mkdir -p .laravel/bin

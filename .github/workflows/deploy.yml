@@ -6,56 +6,43 @@ on:
   workflow_dispatch:
 
 jobs:
-  production:
-    if: github.ref_name == github.event.repository.default_branch
-    environment: production
+  deploy:
+    environment: ${{ github.ref_name == github.event.repository.default_branch && 'production' || 'preview' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      packages: read
+      contents: read
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_ENV_ARGS: ${{ github.ref_name == github.event.repository.default_branch && '' || '--env dev' }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Embed the server version
-        id: server-version
-        shell: bash
+      - name: Remove preinstalled toolchains
         run: |
-          version=$(jq -r '.version // "0.0.0"' package.json)
-          short=$(git rev-parse --short HEAD)
-          server_version="${version}-${short}-${GITHUB_REF_NAME}"
-          echo "SERVER_VERSION=${server_version}" >> "$GITHUB_ENV"
-          echo "vars_json=$(jq -c --arg v "$server_version" '. + {SERVER_VERSION: $v}' <<< '${{ toJSON(vars) }}')" >> "$GITHUB_OUTPUT"
-      - name: Deploy firebaseadmin.karasu256.com
-        uses: Karasu-Lab/WorkersDeploy@v3
-        with:
-          vars-json: ${{ steps.server-version.outputs.vars_json }}
-          secrets-json: ${{ toJSON(secrets) }}
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /opt/hostedtoolcache \
+            /usr/local/share/boost \
+            /usr/local/lib/node_modules \
+            "$HOME/.cargo" \
+            "$HOME/.rustup"
 
-  preview:
-    if: github.ref_name != github.event.repository.default_branch
-    environment: preview
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: read
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
       - uses: actions/checkout@v4
-      - name: Embed the server version
-        id: server-version
+
+      - uses: cachix/install-nix-action@v31
+
+      - name: Install dependencies
+        run: nix develop --command pnpm install --frozen-lockfile
+
+      - name: Build
+        run: nix develop --command pnpm run build:worker
+
+      - name: Deploy
         shell: bash
         run: |
-          version=$(jq -r '.version // "0.0.0"' package.json)
+          version=$(nix develop --command node -p "require('./package.json').version")
           short=$(git rev-parse --short HEAD)
           server_version="${version}-${short}-${GITHUB_REF_NAME}"
-          echo "SERVER_VERSION=${server_version}" >> "$GITHUB_ENV"
-          echo "vars_json=$(jq -c --arg v "$server_version" '. + {SERVER_VERSION: $v}' <<< '${{ toJSON(vars) }}')" >> "$GITHUB_OUTPUT"
-      - name: Deploy dev-firebaseadmin.karasu256.com
-        uses: Karasu-Lab/WorkersDeploy@v3
-        with:
-          vars-json: ${{ steps.server-version.outputs.vars_json }}
-          secrets-json: ${{ toJSON(secrets) }}
+          nix develop --command pnpm exec wrangler deploy $WRANGLER_ENV_ARGS --var "SERVER_VERSION:${server_version}"
