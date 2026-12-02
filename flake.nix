@@ -97,6 +97,7 @@
             pkgs.pnpm
             pkgs.pkg-config
             pkgs.openssl
+            pkgs.worker-build
             (pkgs.rust-bin.stable.latest.default.override {
               targets = [ "wasm32-unknown-unknown" ];
             })
