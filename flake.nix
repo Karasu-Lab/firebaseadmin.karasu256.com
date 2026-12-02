@@ -95,6 +95,8 @@
             self.packages.${pkgs.stdenv.hostPlatform.system}.laravel-cli
             pkgs.nodejs
             pkgs.pnpm
+            pkgs.pkg-config
+            pkgs.openssl
             (pkgs.rust-bin.stable.latest.default.override {
               targets = [ "wasm32-unknown-unknown" ];
             })
