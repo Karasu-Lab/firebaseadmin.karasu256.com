@@ -1,11 +1,9 @@
-use worker::*;
+use std::process::ExitCode;
 
-#[event(fetch)]
-async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
-    console_error_panic_hook::set_once();
+// mimalloc handles a server's many small, short-lived allocations across threads faster than the system allocator...
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-    Router::new()
-        .get("/", |_, _| Response::ok("ok"))
-        .run(req, env)
-        .await
+fn main() -> ExitCode {
+    app::configure().run()
 }

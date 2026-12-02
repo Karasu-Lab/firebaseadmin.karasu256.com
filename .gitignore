@@ -1,5 +1,24 @@
 /target
 /build
+/worker/build
+/worker/target
 /node_modules
 /.wrangler
 .dev.vars*
+# Rust
+
+# Node and Vite
+/.vite
+
+# Vite build output and dev server hot file
+/public/build
+/public/hot
+
+# Vite SSR bundle
+/bootstrap/ssr
+
+# Local environment
+.env
+/.cargo/config.local.toml
+/.laravel
+/.direnv

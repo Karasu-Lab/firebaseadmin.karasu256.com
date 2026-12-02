@@ -28,7 +28,7 @@ jobs:
           echo "SERVER_VERSION=${server_version}" >> "$GITHUB_ENV"
           echo "vars_json=$(jq -c --arg v "$server_version" '. + {SERVER_VERSION: $v}' <<< '${{ toJSON(vars) }}')" >> "$GITHUB_OUTPUT"
       - name: Deploy firebaseadmin.karasu256.com
-        uses: Karasu-Lab/WorkersDeploy@v3
+        uses: Karasu-Lab/WorkersDeploy@v4
         with:
           vars-json: ${{ steps.server-version.outputs.vars_json }}
           secrets-json: ${{ toJSON(secrets) }}
@@ -55,7 +55,7 @@ jobs:
           echo "SERVER_VERSION=${server_version}" >> "$GITHUB_ENV"
           echo "vars_json=$(jq -c --arg v "$server_version" '. + {SERVER_VERSION: $v}' <<< '${{ toJSON(vars) }}')" >> "$GITHUB_OUTPUT"
       - name: Deploy dev-firebaseadmin.karasu256.com
-        uses: Karasu-Lab/WorkersDeploy@v3
+        uses: Karasu-Lab/WorkersDeploy@v4
         with:
           vars-json: ${{ steps.server-version.outputs.vars_json }}
           secrets-json: ${{ toJSON(secrets) }}

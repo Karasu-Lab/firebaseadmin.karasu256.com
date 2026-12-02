@@ -4,9 +4,19 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "wrangler dev",
-    "build": "wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"pnpm dev:server\" \"pnpm dev:queue\" \"pnpm dev:vite\"",
+    "dev:server": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+    "dev:queue": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
+    "dev:vite": "vp dev",
+    "dev:worker": "wrangler dev",
+    "build": "vp build",
+    "build:ssr": "vp build && vp build --ssr",
+    "build:worker": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "ssr": "node bootstrap/ssr/app.js",
+    "types:check": "tsc --noEmit",
+    "check": "vp check",
+    "check:fix": "vp check --fix"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +31,26 @@
   "packageManager": "pnpm@12.14.0",
   "type": "module",
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vgpu/wgsl": "^0.6.0",
+    "concurrently": "^10.0.7",
+    "laravel-vite-plugin": "^3.2.1",
+    "nodemon": "^3.1.14",
+    "vite-plus": "^1.8.0",
     "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "@inertiajs/react": "^3.11.0",
+    "@inertiajs/vite": "^3.11.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vgpu": "^0.6.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core"
   }
 }
