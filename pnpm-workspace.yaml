@@ -1,3 +1,5 @@
 allowBuilds:
   esbuild: true
   workerd: true
+  "@vgpu/adapter-node": true
+  webgpu: true
